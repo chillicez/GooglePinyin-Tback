@@ -201,7 +201,7 @@ scripts/         补丁、构建和静态验证脚本
 docs/            设计、研究、验收和兼容边界
 ```
 
-- [TouchPal T+ 双字母布局移植说明](docs/touchpal-tplus-port.md) 与 [笔画过滤数据归属说明](docs/stroke-filter-data-attribution.md)
+- [TouchPal T+ 双字母布局移植说明](docs/touchpal-tplus-port.md)、[笔画过滤数据归属说明](docs/stroke-filter-data-attribution.md) 与 [上游主线同步指南](docs/tplus-upstream-sync.md)
 - [长期决策](docs/handoff/DECISIONS.md) 与 [日期交接记录](docs/handoff/)：当前主线、历史验证和下一步
 - [原始 APK 来源与完整性](docs/research/original-apk-provenance.md)
 - [本地构建、GitHub Actions 与发布流程](docs/research/build-and-release.md)
