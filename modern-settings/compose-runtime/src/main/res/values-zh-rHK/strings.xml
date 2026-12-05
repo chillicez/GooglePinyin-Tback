@@ -36,4 +36,6 @@
     <string name="modern_settings_theme_catalog_no_custom">暫無自訂主題</string>
     <string name="modern_settings_theme_catalog_unset">未設定</string>
     <string name="modern_settings_theme_catalog_unresolved">未收錄的主題</string>
+    <string name="modern_settings_tplus_stroke_filter_title">拼音筆畫篩選</string>
+    <string name="modern_settings_tplus_stroke_filter_summary">在 T+ 拼音中開啟後會關閉滑行輸入；候選出現後可直接在鍵盤書寫最多五筆篩選原候選</string>
 </resources>

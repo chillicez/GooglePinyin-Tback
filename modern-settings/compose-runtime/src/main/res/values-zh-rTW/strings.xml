@@ -9,4 +9,6 @@
     <string name="modern_settings_english_t9_multitap_interval_title">多擊間隔</string>
     <string name="modern_settings_paired_punctuation_title">自動補全成對標點</string>
     <string name="modern_settings_paired_punctuation_summary">輸入左半邊的標點後補上右半邊，游標停在兩者之間</string>
+    <string name="modern_settings_tplus_stroke_filter_title">拼音筆畫篩選</string>
+    <string name="modern_settings_tplus_stroke_filter_summary">在 T+ 拼音中開啟後會關閉滑行輸入；候選出現後可直接在鍵盤書寫最多五筆篩選原候選</string>
 </resources>

@@ -339,4 +339,6 @@
     <string name="modern_theme_builder_cancel">Cancel</string>
     <string name="modern_theme_builder_error_load">This picture could not be opened.</string>
     <string name="modern_theme_builder_error_write">The theme could not be saved.</string>
+    <string name="modern_settings_tplus_stroke_filter_title">Pinyin stroke filter</string>
+    <string name="modern_settings_tplus_stroke_filter_summary">On T+, this turns off glide typing; after candidates appear, draw up to five strokes directly on the keyboard</string>
 </resources>

@@ -1,33 +1,33 @@
 <div align="center">
   <img src="images/icon.png" width="120" alt="Google 拼音输入法图标">
 
-  # Google 拼音输入法 创造性 AI 版
+  # Google 拼音输入法 T+ 合并版
 
-  **Comeback Google Pinyin Input**
+  **GooglePinyin-Tback**
 </div>
 
-这是基于 Google 拼音输入法 4.5.2 的非商业兼容维护项目。项目尽量保持原生输入、候选、学习、词典、手写、主题、分页和触摸体验，同时修复旧应用在现代 Android 上的兼容问题，并以可复现、可审计的方式构建。
+本项目是基于 Google 拼音输入法 4.5.2 的非商业兼容维护分支，将 [Tback-google-pinyin-input](https://github.com/JunperoH/Tback-google-pinyin-input) 中新增的 T+ 双字母拼音布局与拼音笔画过滤功能，合并至最新的 [ComebackGooglePinyinInput](https://github.com/huaxianyan/ComebackGooglePinyinInput)（`v2.1.11` / target SDK 37）主线中。
+
+### 项目来源与维护说明
+
+- **上游主线**：Fork 自 [huaxianyan/ComebackGooglePinyinInput](https://github.com/huaxianyan/ComebackGooglePinyinInput)，继承其现代 Android 兼容、Compose Material 3 设置、悬浮键盘、动态配色、成对标点、复古 9 键、Rime 同步及统一 Header 等全部能力。
+- **T+ 双键布局来源**：合并自 [JunperoH/Tback-google-pinyin-input](https://github.com/JunperoH/Tback-google-pinyin-input)，引入 TouchPal 风格 T+ 双字母键盘（`QW ER TY UI OP / AS DF GH JK L- / ZX CV BN M'`）及可选的拼音笔画过滤能力，并适配到最新的上游架构、简繁快捷切换与现代设置页面。
+- **维护声明**：本仓库由 `chillicez` 个人独立维护与构建，上述上游项目原作者并未直接参与本仓库的日常维护。
 
 > Google 拼音输入法、原始程序、资源、词库、名称和相关商标的权利归 Google LLC、Google Inc. 或其各自权利人所有。本项目不隶属于 Google，也未获得 Google 官方背书。
 
-## 下载
+## 下载与构建
 
-正式 APK 请从 [GitHub Releases](https://github.com/huaxianyan/ComebackGooglePinyinInput/releases) 下载。
-
-本 README 描述开发中的能力。正式发行以 Releases 为准，当前验证范围与待办见 [交接记录](docs/handoff/)。
-
-<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.google.android.inputmethod.pinyin.compat%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fhuaxianyan%2FComebackGooglePinyinInput%22%2C%22author%22%3A%22huaxianyan%22%2C%22name%22%3A%22Comeback%20Google%20Pinyin%20Input%22%7D"><img src="images/obtainium-badge.png" alt="Get it on Obtainium" height="48"></a>
-
-装了 [Obtainium](https://github.com/ImranR98/Obtainium) 的话，点上面的按钮即可把本项目加入更新列表，之后新版本会自动检查。
+编译产物可从本仓库的 [GitHub Actions](https://github.com/chillicez/GooglePinyin-Tback/actions) 或 [GitHub Releases](https://github.com/chillicez/GooglePinyin-Tback/releases) 获取。
 
 ```text
-Application ID: com.google.android.inputmethod.pinyin.compat
+Application ID: com.google.android.inputmethod.pinyin.compat.tplus
 Architecture:   arm64-v8a
 min SDK:        23（Android 6.0）
 target SDK:     37
 ```
 
-兼容版使用独立包名和项目签名，可以与 Google 官方原版同时安装，但不能覆盖由 Google 官方证书签名的应用。升级本项目时请使用 Releases 中的 APK，并遵循对应版本的签名迁移说明。
+本分支使用独立的 T+ 包名和个人签名，可以与 Google 官方原版以及上游 `ComebackGooglePinyinInput` 同时安装并存，不能直接覆盖由其他证书签名的版本。
 
 ## 相比原版的主要更新
 
@@ -41,9 +41,16 @@ target SDK:     37
 - Android 16 高刷新率屏幕上的候选、符号分页、快捷面板及手写切换在实际运动期间动态请求高刷，结束后恢复系统调度。
 - 补齐现代 Android 所需的组件导出、PendingIntent 和动态 Receiver 安全要求。
 
+### T+ 双字母布局与笔画过滤
+
+- 新增 TouchPal 风格的中文拼音 T+ 双字母键盘（`QW ER TY UI OP / AS DF GH JK L- / ZX CV BN M'`），可在键盘面板与原有 QWERTY、9 键、笔画和手写布局并存切换。
+- 支持点按双字母上下文预测、左右短滑输入单字母、长按弹出数字/标点/大小写独立候选，以及可选的跨键滑行输入。
+- 在「设置 → 输入设置 → 中文输入」中提供默认关闭的「拼音笔画过滤」开关，开启后可在候选出现时直接在 T+ 键盘主体书写最多五笔筛选原候选。
+- 自动继承最新上游的悬浮键盘、动态配色、成对标点自动补全、统一 Header、Inline Autofill 和简繁快捷切换能力。
+
 ### 统一 Header、简繁切换、剪贴板与 Autofill
 
-- 中文拼音 QWERTY、中文拼音 9 键和中文笔画支持原生「简/繁」快速切换，实际输入、候选和设置状态会同步更新，也可在「键盘 → 按键」中关闭该入口。Access Points 展开或空间不足时按钮自动隐藏，不覆盖语言、语音或收起键。
+- 中文拼音 QWERTY、中文拼音 9 键、中文拼音 T+ 和中文笔画支持原生「简/繁」快速切换，实际输入、候选和设置状态会同步更新，也可在「键盘 → 按键」中关闭该入口。Access Points 展开或空间不足时按钮自动隐藏，不覆盖语言、语音或收起键。
 - 所有相关键盘使用统一原生 Header，密码、PIN、数字、电话和日期时间键盘的必需输入键始终保留在 Body。
 - Clipboard 快捷粘贴继续使用真实原生 Candidate，来源标记敏感或密码目标中的内容会脱敏显示，点击仍提交完整原文。
 - Android 11+ 支持标准 Inline Autofill Suggestions，直接托管 Framework/Provider 提供的远端 Surface，不读取凭据正文，也不自行提交 Autofill payload。
@@ -195,6 +202,7 @@ scripts/         补丁、构建和静态验证脚本
 docs/            设计、研究、验收和兼容边界
 ```
 
+- [TouchPal T+ 双字母布局移植说明](docs/touchpal-tplus-port.md) 与 [笔画过滤数据归属说明](docs/stroke-filter-data-attribution.md)
 - [长期决策](docs/handoff/DECISIONS.md) 与 [日期交接记录](docs/handoff/)：当前主线、历史验证和下一步
 - [原始 APK 来源与完整性](docs/research/original-apk-provenance.md)
 - [本地构建、GitHub Actions 与发布流程](docs/research/build-and-release.md)
