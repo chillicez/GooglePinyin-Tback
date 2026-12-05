@@ -98,7 +98,7 @@ jobs:
               $properties[$name.Trim()] = $value.Trim()
             }
           }
-          foreach ($name in @("VERSION_NAME", "VERSION_CODE", "TARGET_SDK", "SIGNING_MODE")) {
+          foreach ($name in @("VERSION_NAME", "TPLUS_VERSION", "VERSION_CODE", "TARGET_SDK", "SIGNING_MODE")) {
             if ([string]::IsNullOrWhiteSpace($properties[$name])) {
               throw "Missing $name in version.properties"
             }
@@ -106,12 +106,15 @@ jobs:
           if ($properties.VERSION_NAME -notmatch '^\d+\.\d+\.\d+([-.][0-9A-Za-z.-]+)?$') {
             throw "Invalid VERSION_NAME: $($properties.VERSION_NAME)"
           }
+          if ($properties.TPLUS_VERSION -notmatch '^\d+(\.\d+)*([-.][0-9A-Za-z.-]+)?$') {
+            throw "Invalid TPLUS_VERSION: $($properties.TPLUS_VERSION)"
+          }
           $versionCode = 0L
           if (-not [long]::TryParse($properties.VERSION_CODE, [ref]$versionCode) -or $versionCode -le 4520385) {
             throw "VERSION_CODE must be numeric and greater than the v2.0.0 code 4520385"
           }
           if ($env:GITHUB_REF -like 'refs/tags/*') {
-            $expectedTag = "v$($properties.VERSION_NAME)"
+            $expectedTag = "v$($properties.VERSION_NAME)_tplus$($properties.TPLUS_VERSION)"
             if ($env:GITHUB_REF_NAME -ne $expectedTag) {
               throw "Tag $env:GITHUB_REF_NAME does not match version.properties ($expectedTag)"
             }
@@ -145,9 +148,10 @@ jobs:
             "$($item[0])=$($item[1])" | Out-File $env:GITHUB_OUTPUT -Encoding utf8 -Append
           }
           "EXPECTED_VERSION_NAME=$($properties.VERSION_NAME)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "EXPECTED_TPLUS_VERSION=$($properties.TPLUS_VERSION)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           "EXPECTED_VERSION_CODE=$($properties.VERSION_CODE)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
           "EXPECTED_TARGET_SDK=$($properties.TARGET_SDK)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          "RELEASE_APK_NAME=ComebackGooglePinyinInput-TPlus-arm64-v8a-$($properties.VERSION_NAME).apk" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          "RELEASE_APK_NAME=ComebackGooglePinyinInput-TPlus-arm64-v8a-$($properties.VERSION_NAME)_tplus$($properties.TPLUS_VERSION).apk" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Validate repository configuration
         shell: pwsh

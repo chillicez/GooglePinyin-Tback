@@ -13,7 +13,7 @@ git rebase upstream/master
 
 - 新增的 50 余个 T+ 独立文件（`scripts/tplus_patches.py`、`patches/res/xml/*tplus*`、`StrokeFilter*.java/.smali`、`third_party/conway-stroke-data/`、`verify_tplus.py`、`verify_stroke_filter.py` 等）不会与上游发生冲突。
 - 仅以下少量下游接触点文件在合并时可能出现冲突：
-  - `version.properties`：采用上游新版本号与 `TARGET_SDK`，但保持 `SIGNING_MODE=legacy`
+  - `version.properties`：采用上游新版本号与 `TARGET_SDK`，但保持 `SIGNING_MODE=legacy` 与 `TPLUS_VERSION`（发布 Tag 规范为 `v<VERSION_NAME>_tplus<TPLUS_VERSION>`）
   - `scripts/apply_patches.py`：仅保留 2 处极小改动（`FORMAL_APPLICATION_ID` 改 `.tplus` 包名，以及末尾调用 `apply_tplus_patches(decoded)`）
   - `scripts/build_modern_settings_host.py`、`scripts/prepare_compose_host_manifest.py`：仅 1 行 `.tplus` 包名常量
   - `.github/workflows/build-release.yml`：保留 `.tplus` 包名、`SIGNING_MODE` 允许 `legacy` 以及 T+ 校验步骤

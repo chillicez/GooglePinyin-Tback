@@ -46,6 +46,10 @@ def check_downstream_invariants() -> None:
         raise RuntimeError(
             "version.properties must keep SIGNING_MODE=legacy for personal single-key builds"
         )
+    if "TPLUS_VERSION=" not in version_props:
+        raise RuntimeError(
+            "version.properties must define TPLUS_VERSION for v<VERSION_NAME>_tplus<TPLUS_VERSION> tags"
+        )
 
     apply_script = (ROOT / "scripts/apply_patches.py").read_text(encoding="utf-8")
     for token in (
