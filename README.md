@@ -197,11 +197,17 @@ Rime 同步在全部受支持版本的现代设置页配置，继续使用原有
 original/        已校验的 Google 拼音 4.5.2 arm64-v8a 原始 APK
 patches/         Java 源码、生成 Smali 和兼容资源
 modern-settings/ API 23+ Compose Material 3 设置运行时
-scripts/         补丁、构建和静态验证脚本
-docs/            设计、研究、验收和兼容边界
+scripts/         补丁、构建和静态验证脚本（T+ 补丁独立在 tplus_patches.py）
+third_party/     Conway 笔画序列数据源与许可声明
+docs/            设计、研究、验收、兼容边界与上游同步指南
 ```
 
-- [TouchPal T+ 双字母布局移植说明](docs/touchpal-tplus-port.md)、[笔画过滤数据归属说明](docs/stroke-filter-data-attribution.md) 与 [上游主线同步指南](docs/tplus-upstream-sync.md)
+### T+ 补丁隔离与上游同步
+
+- T+ 双字母布局与笔画过滤补丁独立维护在 `scripts/tplus_patches.py`，`scripts/apply_patches.py` 仅保留包名常量与单处模块调用，便于后续直接 `git fetch upstream` 后快速变基或合并上游主线。
+- 每次同步上游后，运行 `python scripts/verify_tplus_sync.py` 即可一键校验包名、单密钥签名模式、全部静态门禁及上游新增中文键盘钩子。详细步骤见 [上游主线同步指南](docs/tplus-upstream-sync.md)。
+
+- [TouchPal T+ 双字母布局移植说明](docs/touchpal-tplus-port.md) 与 [笔画过滤数据归属说明](docs/stroke-filter-data-attribution.md)
 - [长期决策](docs/handoff/DECISIONS.md) 与 [日期交接记录](docs/handoff/)：当前主线、历史验证和下一步
 - [原始 APK 来源与完整性](docs/research/original-apk-provenance.md)
 - [本地构建、GitHub Actions 与发布流程](docs/research/build-and-release.md)
