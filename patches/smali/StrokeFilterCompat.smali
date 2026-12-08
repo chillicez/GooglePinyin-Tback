@@ -1436,7 +1436,7 @@
 
     const-string v3, "stroke_filter_scanning"
 
-    const-string v4, "\u7b5b\u9009\u2026"
+    const-string v4, "\u7b5b\u9009\u2026\u2026"
 
     invoke-static {v3, v4}, Lcom/google/android/apps/inputmethod/libs/hmm/StrokeFilterCompat;->localized(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 

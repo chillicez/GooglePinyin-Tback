@@ -20,7 +20,18 @@ PAIR_ROWS = (
 )
 EXPECTED_PAIRS = tuple(pair for row in PAIR_ROWS for pair in row)
 EXPECTED_NORMAL_IDS = tuple(f"@id/softkey_tplus_{pair}" for pair in EXPECTED_PAIRS)
-PAIR_ALTERNATES = tuple("123456789@!?")
+PAIR_ALTERNATES = tuple("123456789@！？")
+PAIR_ALTERNATE_KEYCODES = (
+    "KEYCODE_1", "KEYCODE_2", "KEYCODE_3", "KEYCODE_4", "KEYCODE_5",
+    "KEYCODE_6", "KEYCODE_7", "KEYCODE_8", "KEYCODE_9", "AT",
+    "PLAIN_TEXT", "PLAIN_TEXT",
+)
+PAIR_UP_DATA = ("*", "+", "-", "=", "/", "\\#", "、", "：", "（）", "～", "“”", "_")
+PAIR_UP_KEYCODES = (
+    "STAR", "PLUS", "MINUS", "EQUALS", "SLASH", "POUND",
+    "PLAIN_TEXT", "PLAIN_TEXT", "PLAIN_TEXT", "PLAIN_TEXT",
+    "PLAIN_TEXT", "PLAIN_TEXT",
+)
 
 
 def require(condition: bool, message: str) -> None:
@@ -37,49 +48,46 @@ def verify_xml_syntax() -> None:
     files = sorted((RES / "layout").glob("*tplus*.xml"))
     files += sorted((RES / "xml").glob("*tplus*.xml"))
     files += sorted(RES.glob("values*/tplus.xml"))
-    require(len(files) == 10, f"Expected 10 T+ XML resources, found {len(files)}")
+    require(len(files) == 11, f"Expected 11 T+ XML resources, found {len(files)}")
     for path in files:
         parse(path)
 
 
 def verify_softkeys() -> None:
     root = parse(RES / "xml" / "softkeys_input_zh_cn_pinyin_tplus.xml")
-    all_lists = root.findall("./softkeys/softkey_list")
-    template_ids = (
-        "@id/softkey_template_tplus_pair",
-        "@id/softkey_template_tplus_pair_upper",
-    )
-    definition_lists = [
-        container
-        for container in all_lists
-        if container.find("softkey_template") is not None
-    ]
+    lists = root.findall("./softkeys/softkey_list")
+    require(len(lists) == 4, "Expected pair and single-key T+ lists for both cases")
+    pair_lists = lists[:2]
+    single_lists = lists[2:]
     require(
-        len(definition_lists) == 2,
-        "T+ multi-candidate templates must be nested in splitter lists",
+        [item.get("template_id") for item in pair_lists]
+        == ["@id/softkey_template_tplus_pair", "@id/softkey_template_tplus_pair_upper"],
+        "T+ pair lists use unexpected templates",
     )
-    for container, template_id in zip(definition_lists, template_ids, strict=True):
-        require(
-            container.get("splitter") == " ",
-            f"T+ popup template {template_id} must split candidates on spaces",
-        )
-        template = container.find(f"softkey_template[@id='{template_id}']")
-        require(template is not None, f"Missing T+ popup template {template_id}")
-
-    lists = [
-        root.find(f"./softkeys/softkey_list[@template_id='{template_id}']")
-        for template_id in template_ids
-    ]
-    require(all(container is not None for container in lists), "Missing T+ pair lists")
+    require(
+        all(item.get("splitter") == " " for item in lists),
+        "Every T+ long-press list must split popup candidates on spaces",
+    )
+    require(
+        all(item.get("template_id") is None for item in single_lists),
+        "Single-letter T+ lists must contain their full softkey definitions",
+    )
+    require(
+        not root.findall("./softkeys/softkey"),
+        "Direct T+ softkeys bypass popup candidate splitting",
+    )
 
     for index, expected_upper in enumerate((False, True)):
-        container = lists[index]
-        assert container is not None
-        require(container.get("splitter") == " ", "T+ pair list must split on spaces")
-        keys = container.findall("softkey")
+        keys = pair_lists[index].findall("softkey")
         require(len(keys) == len(EXPECTED_PAIRS), "Unexpected T+ pair count")
-        for key, expected_pair, alternate in zip(
-            keys, EXPECTED_PAIRS, PAIR_ALTERNATES, strict=True
+        for key, expected_pair, alternate, alternate_keycode, up_data, up_keycode in zip(
+            keys,
+            EXPECTED_PAIRS,
+            PAIR_ALTERNATES,
+            PAIR_ALTERNATE_KEYCODES,
+            PAIR_UP_DATA,
+            PAIR_UP_KEYCODES,
+            strict=True,
         ):
             pair = expected_pair.upper() if expected_upper else expected_pair
             prefix = "@id/softkey_tplus_up_" if expected_upper else "@id/softkey_tplus_"
@@ -89,16 +97,17 @@ def verify_softkeys() -> None:
             require(key.get("right_data") == pair[1], f"Wrong right slide for {pair}")
             require(key.get("keycode_left") == pair[0].upper(), f"Wrong left keycode for {pair}")
             require(key.get("keycode_right") == pair[1].upper(), f"Wrong right keycode for {pair}")
-            expected_popup = f"{alternate} {expected_pair[0]} {expected_pair[1]} " \
+            expected_popup = f"{alternate} {up_data} {expected_pair[0]} {expected_pair[1]} " \
                 f"{expected_pair[0].upper()} {expected_pair[1].upper()}"
-            if alternate == "?":
-                expected_popup = "\\" + expected_popup
             require(key.get("alternate_data") == alternate, f"Wrong corner label for {pair}")
+            require(key.get("keycode_alternate") == alternate_keycode, f"Wrong down-slide keycode for {pair}")
             require(key.get("long_press_data") == expected_popup, f"Wrong long-press menu for {pair}")
+            require(key.get("up_data") == up_data, f"Wrong up-slide data for {pair}")
+            require(key.get("keycode_up") == up_keycode, f"Wrong up-slide keycode for {pair}")
 
-    templates = [container.find("softkey_template") for container in definition_lists]
+    templates = root.findall("./softkeys/softkey_template")
     for template in templates:
-        assert template is not None
+        require(template.get("layout") == "@layout/softkey_tplus", "T+ pair template lacks dual-corner labels")
         long_press = template.find("action[@type='LONG_PRESS']")
         require(long_press is not None, "T+ pair template lacks long press")
         require(long_press.get("data") == "$long_press_data$", "T+ pair popup does not use its menu data")
@@ -108,37 +117,41 @@ def verify_softkeys() -> None:
             long_press.get("popup_layout") == "@attr/PopupBubbleRectangularLayout",
             "T+ pair popup must use the multi-candidate rectangular layout",
         )
+        slide_down = template.find("action[@type='SLIDE_DOWN']")
+        require(slide_down is not None, "T+ pair template lacks down-slide symbols")
+        require(slide_down.get("data") == "$alternate_data$", "Down slide must use the printed corner symbol")
+        require(slide_down.get("keycode") == "$keycode_alternate$", "Down slide lacks its symbol keycode")
+        require(slide_down.get("intention") == "COMMIT", "Down slide must commit its symbol")
+        slide_up = template.find("action[@type='SLIDE_UP']")
+        require(slide_up is not None, "T+ pair template lacks up-slide punctuation")
+        require(slide_up.get("data") == "$up_data$", "Up slide does not use per-key punctuation")
+        labels = {label.get("location"): label.get("value") for label in template.findall("label")}
+        require(labels.get("@id/label_footer") == "$up_data$", "Upper-left label does not show up-slide data")
+        require(labels.get("@id/label_sup") == "$alternate_data$", "Upper-right label does not show down-slide data")
 
-    single_ids = {
-        "@id/softkey_tplus_l",
-        "@id/softkey_tplus_m",
-        "@id/softkey_tplus_up_l",
-        "@id/softkey_tplus_up_m",
-    }
-    single_lists = [
-        container
-        for container in all_lists
-        if any(key.get("id") in single_ids for key in container.findall("softkey"))
-    ]
-    require(
-        len(single_lists) == 1 and single_lists[0].get("splitter") == " ",
-        "T+ L/M multi-candidate keys must be nested in a space splitter list",
-    )
     single_keys = {
         key.get("id"): key
-        for key in single_lists[0].findall("softkey")
+        for single_list in single_lists
+        for key in single_list.findall("softkey")
     }
-    for suffix, letter, punctuation, popup in (
-        ("l", "l", "-", "0 l L"),
-        ("m", "m", "'", ", m M"),
-        ("up_l", "L", "-", "0 l L"),
-        ("up_m", "M", "'", ", m M"),
+    require(
+        [len(single_list.findall("softkey")) for single_list in single_lists] == [2, 2],
+        "Expected lowercase and uppercase L/M popup lists",
+    )
+    for suffix, letter, punctuation, popup, down, up in (
+        ("l", "l", "-", "0 —— l L", "0", "——"),
+        ("m", "m", "'", "→ …… m M", "→", "……"),
+        ("up_l", "L", "-", "0 —— l L", "0", "——"),
+        ("up_m", "M", "'", "→ …… m M", "→", "……"),
     ):
         key = single_keys.get(f"@id/softkey_tplus_{suffix}")
         require(key is not None, f"Missing single-letter key {suffix}")
+        require(key.get("layout") == "@layout/softkey_tplus", f"Single key {suffix} lacks dual-corner labels")
         press = key.find("action[@type='PRESS']")
         long_press = key.find("action[@type='LONG_PRESS']")
         slide = key.find("action[@type='SLIDE_RIGHT']")
+        slide_down = key.find("action[@type='SLIDE_DOWN']")
+        slide_up = key.find("action[@type='SLIDE_UP']")
         require(press is not None and press.get("data") == letter, f"Wrong press for {suffix}")
         require(long_press is not None, f"Missing popup for {suffix}")
         require(long_press.get("data") == popup, f"Wrong long-press menu for {suffix}")
@@ -150,6 +163,11 @@ def verify_softkeys() -> None:
             f"Wrong popup layout for {suffix}",
         )
         require(slide is not None and slide.get("data") == punctuation, f"Wrong slide for {suffix}")
+        require(slide_down is not None and slide_down.get("data") == down, f"Wrong down slide for {suffix}")
+        require(slide_up is not None and slide_up.get("data") == up, f"Wrong up slide for {suffix}")
+        labels = {label.get("location"): label.get("value") for label in key.findall("label")}
+        require(labels.get("@id/label_footer") == up, f"Wrong upper-left label for {suffix}")
+        require(labels.get("@id/label_sup") == down, f"Wrong upper-right label for {suffix}")
 
     covered = "".join(EXPECTED_PAIRS) + "lm"
     require(len(covered) == 26, "T+ layout does not contain 26 letter positions")
@@ -157,6 +175,19 @@ def verify_softkeys() -> None:
 
 
 def verify_layout_and_mapping() -> None:
+    softkey_layout = parse(RES / "layout" / "softkey_tplus.xml")
+    corner_labels = {
+        child.get(ANDROID_ID): child
+        for child in softkey_layout
+        if child.get(ANDROID_ID) in {"@id/label_footer", "@id/label_sup"}
+    }
+    require(set(corner_labels) == {"@id/label_footer", "@id/label_sup"}, "T+ corner labels are incomplete")
+    android_gravity = "{http://schemas.android.com/apk/res/android}layout_gravity"
+    require(
+        corner_labels["@id/label_footer"].get(android_gravity) == "left|top",
+        "Up-slide label must be placed in the upper-left corner",
+    )
+
     layout = parse(RES / "layout" / "keyboard_tplus_input_area.xml")
     rows = layout.findall("LinearLayout")
     require([len(list(row)) for row in rows] == [5, 5, 6], "Expected T+ row geometry 5/5/6")
@@ -224,6 +255,29 @@ def verify_decoded(decoded: Path) -> None:
 
     helper = decoded / "smali/com/google/android/apps/inputmethod/libs/hmm/TPlusKeyMapping.smali"
     require(helper.is_file(), "Decoded TPlusKeyMapping helper is missing")
+    punctuation_helper = decoded / (
+        "smali/com/google/android/apps/inputmethod/libs/framework/core/"
+        "PairedPunctuationCompat.smali"
+    )
+    require(punctuation_helper.is_file(), "Decoded paired-punctuation helper is missing")
+    punctuation_text = punctuation_helper.read_text(encoding="utf-8")
+    for pair, escaped in (
+        ("（）", r"\uff08\uff09"),
+        ("“”", r"\u201c\u201d"),
+        ('\"\"', r'\"\"'),
+    ):
+        require(
+            pair in punctuation_text or escaped in punctuation_text,
+            f"Paired-punctuation helper lacks {pair}",
+        )
+    service = decoded / (
+        "smali/com/google/android/apps/inputmethod/libs/framework/core/"
+        "GoogleInputMethodService.smali"
+    )
+    require(
+        service.read_text(encoding="utf-8").count("PairedPunctuationCompat;->handle") == 1,
+        "Paired-punctuation service hook is missing or duplicated",
+    )
     gesture_extractor = (decoded / "smali/bdy.smali").read_text(encoding="utf-8")
     for instruction in (
         "Ljava/lang/String;->length()I",
@@ -242,6 +296,24 @@ def verify_decoded(decoded: Path) -> None:
         "res/layout/keyboard_tplus_input_area.xml",
     ):
         require((decoded / relative).is_file(), f"Decoded resource missing: {relative}")
+
+    decoded_softkeys = parse(
+        decoded / "res" / "xml" / "softkeys_input_zh_cn_pinyin_tplus.xml"
+    )
+    decoded_lists = decoded_softkeys.findall("./softkeys/softkey_list")
+    require(len(decoded_lists) == 4, "Final APK does not contain all four T+ split lists")
+    require(
+        all(item.get("splitter") == " " for item in decoded_lists),
+        "Final APK lost a T+ popup candidate splitter",
+    )
+    require(
+        not decoded_softkeys.findall("./softkeys/softkey"),
+        "Final APK still contains direct L/M keys that bypass popup splitting",
+    )
+    require(
+        [len(item.findall("softkey")) for item in decoded_lists[2:]] == [2, 2],
+        "Final APK has incomplete lowercase or uppercase L/M popup lists",
+    )
 
     # A fresh patch keeps values/tplus.xml, while apktool merges value resources
     # into strings.xml and ids.xml when a rebuilt APK is decoded again.

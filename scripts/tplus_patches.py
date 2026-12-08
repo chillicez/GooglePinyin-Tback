@@ -553,3 +553,85 @@ def apply_tplus_patches(decoded: Path) -> None:
         "    add-int/lit8 v1, v1, 0x1\n\n"
         "    goto :tplus_gesture_loop",
     )
+
+    # Preserve the original AccessPointsManager decision first, but fail open
+    # only for a SOFT prime keyboard whose Header actually contains both
+    # required native views so the top-left Access Points menu remains reachable.
+    access_points_manager = decoded / (
+        "smali/com/google/android/apps/inputmethod/libs/framework/core/"
+        "AccessPointsManager.smali"
+    )
+    _replace_once(
+        access_points_manager,
+        "    :cond_8\n"
+        "    move v0, v3\n\n"
+        "    .line 333\n"
+        "    goto :goto_5\n"
+        ".end method",
+        "    :cond_8\n"
+        "    iget-object v0, p0, Lcom/google/android/apps/inputmethod/libs/"
+        "framework/core/AccessPointsManager;->a:Lcom/google/android/apps/"
+        "inputmethod/libs/framework/core/AccessPointsManager$Delegate;\n\n"
+        "    invoke-interface {v0}, Lcom/google/android/apps/inputmethod/libs/"
+        "framework/core/AccessPointsManager$Delegate;->getCurrentPrimeKeyboardType()"
+        "Lcom/google/android/apps/inputmethod/libs/framework/core/metadata/"
+        "ImeDef$PrimeKeyboardType;\n\n"
+        "    move-result-object v0\n\n"
+        "    sget-object v1, Lcom/google/android/apps/inputmethod/libs/framework/"
+        "core/metadata/ImeDef$PrimeKeyboardType;->SOFT:Lcom/google/android/apps/"
+        "inputmethod/libs/framework/core/metadata/ImeDef$PrimeKeyboardType;\n\n"
+        "    if-ne v0, v1, :access_points_compat_original_false\n\n"
+        "    iget-object v0, p0, Lcom/google/android/apps/inputmethod/libs/"
+        "framework/core/AccessPointsManager;->a:Lcom/google/android/apps/"
+        "inputmethod/libs/framework/core/AccessPointsViewHelper;\n\n"
+        "    iget-object v1, v0, Lcom/google/android/apps/inputmethod/libs/"
+        "framework/core/AccessPointsViewHelper;->a:Lcom/google/android/apps/"
+        "inputmethod/libs/framework/keyboard/widget/AccessPointsBar;\n\n"
+        "    if-eqz v1, :access_points_compat_original_false\n\n"
+        "    iget-object v0, v0, Lcom/google/android/apps/inputmethod/libs/"
+        "framework/core/AccessPointsViewHelper;->a:Lcom/google/android/apps/"
+        "inputmethod/libs/framework/keyboard/SoftKeyView;\n\n"
+        "    if-eqz v0, :access_points_compat_original_false\n\n"
+        "    move v0, v2\n\n"
+        "    goto :goto_5\n\n"
+        "    :access_points_compat_original_false\n"
+        "    move v0, v3\n\n"
+        "    .line 333\n"
+        "    goto :goto_5\n"
+        ".end method",
+    )
+
+    # Intercept direct commits from T+ up-slide paired punctuation such as ()
+    # and quotes so the caret is placed between the pair.
+    framework = decoded / (
+        "smali/com/google/android/apps/inputmethod/libs/framework/core/"
+        "GoogleInputMethodService.smali"
+    )
+    _replace_once(
+        framework,
+        ".method public commitText(Ljava/lang/CharSequence;ZI)V\n"
+        "    .locals 7\n\n"
+        "    .prologue\n"
+        "    const/4 v6, 0x2",
+        ".method public commitText(Ljava/lang/CharSequence;ZI)V\n"
+        "    .locals 7\n\n"
+        "    .prologue\n"
+        "    invoke-static {p0, p1, p2, p3}, Lcom/google/android/apps/inputmethod/"
+        "libs/framework/core/PairedPunctuationCompat;->handle(Lcom/google/android/"
+        "apps/inputmethod/libs/framework/core/GoogleInputMethodService;Ljava/lang/"
+        "CharSequence;ZI)Z\n\n"
+        "    move-result v0\n\n"
+        "    if-eqz v0, :paired_punctuation_continue\n\n"
+        "    return-void\n\n"
+        "    :paired_punctuation_continue\n"
+        "    const/4 v6, 0x2",
+    )
+
+    punctuation_src = ROOT / "patches/smali/PairedPunctuationCompat.smali"
+    punctuation_dst = decoded / (
+        "smali/com/google/android/apps/inputmethod/libs/framework/core/"
+        "PairedPunctuationCompat.smali"
+    )
+    if punctuation_dst.exists():
+        raise RuntimeError(f"Refusing to overwrite existing helper: {punctuation_dst}")
+    shutil.copyfile(punctuation_src, punctuation_dst)

@@ -6,12 +6,12 @@
   **GooglePinyin-Tback**
 </div>
 
-本项目是基于 Google 拼音输入法 4.5.2 的非商业兼容维护分支，将 [Tback-google-pinyin-input](https://github.com/JunperoH/Tback-google-pinyin-input) 中新增的 T+ 双字母拼音布局与拼音笔画过滤功能，合并至最新的 [ComebackGooglePinyinInput](https://github.com/huaxianyan/ComebackGooglePinyinInput)（`v2.1.11` / target SDK 37）主线中。
+本项目是基于 Google 拼音输入法 4.5.2 的非商业兼容维护分支，将 [comeback-google-pinyin-input-T-Plus](https://github.com/Jaggin/comeback-google-pinyin-input-T-Plus) 的 T+ 双字母拼音布局、上下滑符号与拼音笔画过滤功能，合并至最新的 [ComebackGooglePinyinInput](https://github.com/huaxianyan/ComebackGooglePinyinInput)（`v2.1.12` / target SDK 37）主线中。
 
 ### 项目来源
 
 - **上游主线**：Fork 自 [huaxianyan/ComebackGooglePinyinInput](https://github.com/huaxianyan/ComebackGooglePinyinInput)，继承其现代 Android 兼容、Compose Material 3 设置、悬浮键盘、动态配色、成对标点、复古 9 键、Rime 同步及统一 Header 等全部能力。
-- **T+ 双键布局来源**：合并自 [JunperoH/Tback-google-pinyin-input](https://github.com/JunperoH/Tback-google-pinyin-input)，引入 TouchPal 风格 T+ 双字母键盘（`QW ER TY UI OP / AS DF GH JK L- / ZX CV BN M'`）及可选的拼音笔画过滤能力，并适配到最新的上游架构、简繁快捷切换与现代设置页面。
+- **T+ 双键布局来源**：合并自 [Jaggin/comeback-google-pinyin-input-T-Plus](https://github.com/Jaggin/comeback-google-pinyin-input-T-Plus)（其基于 [JunperoH/Tback-google-pinyin-input](https://github.com/JunperoH/Tback-google-pinyin-input) 的 T+ 布局与笔画过滤移植工作继续完善），引入 TouchPal 风格 T+ 双字母键盘（`QW ER TY UI OP / AS DF GH JK L- / ZX CV BN M'`）、双角标上下滑符号、`JK` / `CV` 成对标点自动置中光标、`L` / `M` 独立长按菜单及 Access Points 软键盘菜单显示修复，并适配到最新上游的简繁快捷切换与现代设置页面。
 
 > Google 拼音输入法、原始程序、资源、词库、名称和相关商标的权利归 Google LLC、Google Inc. 或其各自权利人所有。本项目不隶属于 Google，也未获得 Google 官方背书。
 
@@ -42,9 +42,11 @@ target SDK:     37
 
 ### T+ 双字母布局与笔画过滤
 
+![T+ 双键布局与上下滑符号](images/tplus-layout.svg)
+
 - 新增 TouchPal 风格的中文拼音 T+ 双字母键盘（`QW ER TY UI OP / AS DF GH JK L- / ZX CV BN M'`），可在键盘面板与原有 QWERTY、9 键、笔画和手写布局并存切换。
-- 支持点按双字母上下文预测、左右短滑输入单字母、长按弹出数字/标点/大小写独立候选，以及可选的跨键滑行输入。
-- 在「设置 → 输入设置 → 中文输入」中提供默认关闭的「拼音笔画过滤」开关，开启后可在候选出现时直接在 T+ 键盘主体书写最多五笔筛选原候选。
+- 支持点按双字母上下文预测、左右短滑输入单字母、上滑输入左上角符号、下滑输入右上角数字或符号，以及长按弹出独立候选菜单（修复了 `L` 与 `M` 键长按整串提交的问题），关闭笔画过滤时支持跨键滑行输入。
+- `JK` 上滑输入 `（）`、`CV` 上滑输入 `“”` 时自动将光标停在成对标点之间，并在「设置 → 输入设置 → 中文输入」中提供默认关闭的「拼音笔画过滤」开关，开启后可在候选出现时直接在 T+ 键盘主体书写最多五笔筛选原候选。
 - 自动继承最新上游的悬浮键盘、动态配色、成对标点自动补全、统一 Header、Inline Autofill 和简繁快捷切换能力。
 
 ### 统一 Header、简繁切换、剪贴板与 Autofill

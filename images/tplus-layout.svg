@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-labelledby="title desc">
+  <title id="title">T+ 双键布局与上下滑符号</title>
+  <desc id="desc">三行 T+ 键盘。每个键中央是一个或两个字母，左上角是上滑符号，右上角是下滑符号。</desc>
+  <style>
+    :root { color-scheme: light dark; }
+    .background { fill: #ffffff; }
+    .key { fill: #f6f8fa; stroke: #8c959f; stroke-width: 2; }
+    .letter { fill: #24292f; font: 600 25px system-ui, sans-serif; text-anchor: middle; }
+    .symbol { fill: #57606a; font: 500 17px system-ui, sans-serif; }
+    .legend { fill: #57606a; font: 500 16px system-ui, sans-serif; text-anchor: middle; }
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #0d1117; }
+      .key { fill: #161b22; stroke: #6e7681; }
+      .letter { fill: #f0f6fc; }
+      .symbol, .legend { fill: #b1bac4; }
+    }
+  </style>
+  <rect class="background" width="960" height="430" rx="18" />
+
+  <g transform="translate(45 35)">
+    <g transform="translate(0 0)"><rect class="key" width="158" height="92" rx="14"/><text class="symbol" x="14" y="25">*</text><text class="symbol" x="144" y="25" text-anchor="end">1</text><text class="letter" x="79" y="61">Q W</text></g>
+    <g transform="translate(174 0)"><rect class="key" width="158" height="92" rx="14"/><text class="symbol" x="14" y="25">+</text><text class="symbol" x="144" y="25" text-anchor="end">2</text><text class="letter" x="79" y="61">E R</text></g>
+    <g transform="translate(348 0)"><rect class="key" width="158" height="92" rx="14"/><text class="symbol" x="14" y="25">−</text><text class="symbol" x="144" y="25" text-anchor="end">3</text><text class="letter" x="79" y="61">T Y</text></g>
+    <g transform="translate(522 0)"><rect class="key" width="158" height="92" rx="14"/><text class="symbol" x="14" y="25">=</text><text class="symbol" x="144" y="25" text-anchor="end">4</text><text class="letter" x="79" y="61">U I</text></g>
+    <g transform="translate(696 0)"><rect class="key" width="158" height="92" rx="14"/><text class="symbol" x="14" y="25">/</text><text class="symbol" x="144" y="25" text-anchor="end">5</text><text class="letter" x="79" y="61">O P</text></g>
+
+    <g transform="translate(0 108)"><rect class="key" width="158" height="92" rx="14"/><text class="symbol" x="14" y="25">#</text><text class="symbol" x="144" y="25" text-anchor="end">6</text><text class="letter" x="79" y="61">A S</text></g>
+    <g transform="translate(174 108)"><rect class="key" width="158" height="92" rx="14"/><text class="symbol" x="14" y="25">、</text><text class="symbol" x="144" y="25" text-anchor="end">7</text><text class="letter" x="79" y="61">D F</text></g>
+    <g transform="translate(348 108)"><rect class="key" width="158" height="92" rx="14"/><text class="symbol" x="14" y="25">：</text><text class="symbol" x="144" y="25" text-anchor="end">8</text><text class="letter" x="79" y="61">G H</text></g>
+    <g transform="translate(522 108)"><rect class="key" width="158" height="92" rx="14"/><text class="symbol" x="14" y="25">（）</text><text class="symbol" x="144" y="25" text-anchor="end">9</text><text class="letter" x="79" y="61">J K</text></g>
+    <g transform="translate(696 108)"><rect class="key" width="158" height="92" rx="14"/><text class="symbol" x="14" y="25">——</text><text class="symbol" x="144" y="25" text-anchor="end">0</text><text class="letter" x="79" y="61">L −</text></g>
+
+    <g transform="translate(87 216)"><rect class="key" width="158" height="92" rx="14"/><text class="symbol" x="14" y="25">～</text><text class="symbol" x="144" y="25" text-anchor="end">@</text><text class="letter" x="79" y="61">Z X</text></g>
+    <g transform="translate(261 216)"><rect class="key" width="158" height="92" rx="14"/><text class="symbol" x="14" y="25">“”</text><text class="symbol" x="144" y="25" text-anchor="end">！</text><text class="letter" x="79" y="61">C V</text></g>
+    <g transform="translate(435 216)"><rect class="key" width="158" height="92" rx="14"/><text class="symbol" x="14" y="25">_</text><text class="symbol" x="144" y="25" text-anchor="end">？</text><text class="letter" x="79" y="61">B N</text></g>
+    <g transform="translate(609 216)"><rect class="key" width="158" height="92" rx="14"/><text class="symbol" x="14" y="25">……</text><text class="symbol" x="144" y="25" text-anchor="end">→</text><text class="letter" x="79" y="61">M '</text></g>
+  </g>
+
+  <text class="legend" x="480" y="385">左上角：上滑 · 右上角：下滑 · 左右短滑：选择键内对应字母</text>
+</svg>

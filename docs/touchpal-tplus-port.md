@@ -43,7 +43,11 @@ The existing candidate UI, composition lifecycle, mixed Chinese/English option, 
 
 - Tap a two-letter key: submit both letters as equal candidates for contextual decoding.
 - Slide left/right: submit only the left/right letter.
-- Long-press: commit the small digit or symbol printed on the key.
+- Slide down: commit the symbol printed in the upper-right corner. The rows are `1–5`, `6–0`, then `@ / ！ / ？ / →`. This path uses the same non-gesture action model as the stock 26-key layout and remains available when gesture input is disabled.
+- Slide up: commit the symbol printed in the upper-left corner. The rows are `* / + / - / = / /`, `# / 、 / ： / （） / ——`, then `～ / “” / _ / ……`.
+- `JK / （）` and `CV / “”` commit paired punctuation and leave the caret between the pair. The same pairs are available from those keys' long-press menus.
+- Long-press: open the multi-candidate menu containing both corner symbols and the key's letters.
+- `L` and `M` use explicit space-split softkey lists in both shift states; without that list-level splitter the legacy framework treats the full popup payload as one text item and commits it all at once.
 - Slide right on `L -` or `M '`: input the punctuation shown beside the letter.
 - Shift: use the uppercase pair definitions; behavior follows the existing mixed English input preference.
 - With gesture input enabled, a longer cross-key path is handled by Google Pinyin's existing gesture UI and native HMM decoder. Each T+ key contributes both letters at the same geometry; short left/right key slides remain available below the original gesture threshold.
@@ -60,6 +64,7 @@ T+ is registered as `zh_cn_pinyin_tplus` in `framework_chinese_soft.xml`, so the
 - Initial tap-based T+ input: reported working on device.
 - Android 14 (API 34, 4 KB page size) emulator install, IME activation and T+ selection: passed. The dashboard kept QWERTY, 9-key and the other original layouts alongside T+.
 - Long-press popup and commit: passed for both a digit (`QW / 1`) and punctuation (`ZX / @`), using the stock 9-key popup as the control case.
+- Static coverage now requires separate upper-left/up-slide and upper-right/down-slide labels for all 14 T+ letter keys, the complete approved symbol map, and paired punctuation actions for `JK / （）` and `CV / “”`; real-device gesture and caret placement remain part of the next acceptance pass.
 - Cross-key gesture input: passed with a continuous `BN -> UI -> GH -> AS -> OP` path. The native decoder produced `bu hao` with both `不好` and `你好` candidates; selecting `你好` committed it to the target field without a crash.
 
 A real-device acceptance pass should still cover `nihao`, `zhongguo`, ambiguous pairs such as `ui/ty`, backspace while composing, shift/mixed English, every remaining digit/symbol long-press, short single-key slides, longer cross-key gesture paths, orientation changes and repeated switching between T+, QWERTY and 9-key. Gesture first-candidate quality is not expected to match a layout-native TouchPal model without further ranking work.

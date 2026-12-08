@@ -32,6 +32,16 @@ def require_regex(text: str, patterns: tuple[str, ...], label: str) -> None:
 
 
 def verify_sources() -> None:
+    tplus_patcher = (ROOT / "scripts/tplus_patches.py").read_text(encoding="utf-8")
+    require_all(tplus_patcher, (
+        '"AccessPointsManager.smali"',
+        ":access_points_compat_original_false",
+        "getCurrentPrimeKeyboardType()",
+        "ImeDef$PrimeKeyboardType;->SOFT",
+        '"inputmethod/libs/framework/keyboard/widget/AccessPointsBar;\\n\\n"',
+        '"inputmethod/libs/framework/keyboard/SoftKeyView;\\n\\n"',
+    ), "soft-keyboard Access Points compatibility fallback")
+
     view = (ROOT / (
         "patches/java/com/google/android/inputmethod/pinyin/"
         "SimplifiedTraditionalToggleKeyView.java"
@@ -185,6 +195,32 @@ def verify_decoded(decoded: Path) -> None:
     )
     if not packaged_smali.is_file():
         raise FileNotFoundError(packaged_smali)
+
+    access_points = (decoded / (
+        "smali/com/google/android/apps/inputmethod/libs/framework/core/"
+        "AccessPointsManager.smali"
+    )).read_text(encoding="utf-8")
+    access_points_method = access_points.split(".method final a()Z", 1)[1].split(
+        ".end method", 1
+    )[0]
+    require_all(access_points_method, (
+        "getCurrentPrimeKeyboardType()",
+        "ImeDef$PrimeKeyboardType;->SOFT",
+        "AccessPointsViewHelper;->a:Lcom/google/android/apps/inputmethod/libs/"
+        "framework/keyboard/widget/AccessPointsBar;",
+        "AccessPointsViewHelper;->a:Lcom/google/android/apps/inputmethod/libs/"
+        "framework/keyboard/SoftKeyView;",
+    ), "decoded soft-keyboard Access Points compatibility fallback")
+    for value in (
+        "getCurrentPrimeKeyboardType()",
+        "ImeDef$PrimeKeyboardType;->SOFT",
+        "framework/keyboard/widget/AccessPointsBar;",
+        "framework/keyboard/SoftKeyView;",
+    ):
+        if access_points_method.count(value) < 2:
+            raise RuntimeError(
+                f"packaged Access Points fallback lost its duplicate check: {value}"
+            )
 
 
 def verify_compose() -> None:
