@@ -236,6 +236,22 @@ jobs:
           git diff --exit-code -- patches/smali/SystemAutoThemeCompat.smali
           if ($LASTEXITCODE -ne 0) { throw "Generated theme-slot Smali is stale" }
 
+      - name: Refresh Inline Autofill and Header platform Smali
+        shell: pwsh
+        run: |
+          python scripts/generate_header_platform_smali.py `
+            --android-jar "$env:ANDROID_SDK_ROOT\platforms\android-36\android.jar" `
+            --jdk "$env:JAVA_HOME" `
+            --build-tools "$env:ANDROID_SDK_ROOT\build-tools\$env:BUILD_TOOLS_VERSION" `
+            --apktool work/tools/apktool.jar
+          if ($LASTEXITCODE -ne 0) { throw "Unable to generate Header platform Smali" }
+          python scripts/generate_inline_autofill_smali.py `
+            --android-jar "$env:ANDROID_SDK_ROOT\platforms\android-36\android.jar" `
+            --jdk "$env:JAVA_HOME" `
+            --build-tools "$env:ANDROID_SDK_ROOT\build-tools\$env:BUILD_TOOLS_VERSION" `
+            --apktool work/tools/apktool.jar
+          if ($LASTEXITCODE -ne 0) { throw "Unable to generate Inline Autofill Smali" }
+
       - name: Verify theme-slot initialization contract
         shell: pwsh
         run: |

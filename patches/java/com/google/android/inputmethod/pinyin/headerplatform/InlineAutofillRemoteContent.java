@@ -79,6 +79,7 @@ final class InlineAutofillRemoteContent implements HeaderRenderedContent,
             }
         });
         mount(payload.getViews());
+        candidateSlot.getContentHost().addOnLayoutChangeListener(this);
         root.addOnLayoutChangeListener(this);
         showIndex(0);
     }
@@ -91,10 +92,13 @@ final class InlineAutofillRemoteContent implements HeaderRenderedContent,
         released = true;
         root.removeCallbacks(this);
         root.removeOnLayoutChangeListener(this);
+        candidateSlot.getContentHost().removeOnLayoutChangeListener(this);
         for (View view : views) {
+            view.removeOnLayoutChangeListener(this);
             clipper.applyClip(view, null);
             view.setOnClickListener(null);
             view.setTranslationX(0.0f);
+            view.setTranslationY(0.0f);
             view.setEnabled(true);
             view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
         }
@@ -126,7 +130,10 @@ final class InlineAutofillRemoteContent implements HeaderRenderedContent,
             FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
                     width, height, Gravity.CENTER);
             content.addView(view, params);
+            view.addOnLayoutChangeListener(this);
             views.add(view);
+            HeaderAudit.log("inline mount index=" + (views.size() - 1)
+                    + " lp=" + width + "x" + height);
             // InlineContentView dispatches this callback after its embedded
             // remote Surface completes a click. Observing that completion does
             // not intercept or replace the Framework/Provider fill action.
@@ -267,17 +274,29 @@ final class InlineAutofillRemoteContent implements HeaderRenderedContent,
             // fictitious +126,+63 offset on Pixel landscape and clipped a
             // 496x97 child to 370x34. Convert the host-local bounds through the
             // actual View ancestry instead, matching Android's reference IME
-            // clipping algorithm.
-            hostRect.set(0, 0, content.getWidth(), content.getHeight());
+            // clipping algorithm while constraining the visible horizontal window
+            // strictly between the left and right carousel rails.
+            centreRemote(content, child);
+            View slotRoot = candidateSlot.getRoot();
+            int contentLeftInRoot = slotRoot.getLeft() + content.getLeft();
+            int safeLeftInRoot = leadingInset + railWidth;
+            int safeRightInRoot = Math.max(safeLeftInRoot,
+                    root.getWidth() - trailingInset - railWidth);
+            int clipLeft = Math.max(0, Math.min(content.getWidth(),
+                    safeLeftInRoot - contentLeftInRoot));
+            int clipRight = Math.max(clipLeft, Math.min(content.getWidth(),
+                    safeRightInRoot - contentLeftInRoot));
+            hostRect.set(clipLeft, 0, clipRight, content.getHeight());
             childRect.set(hostRect);
             content.offsetRectIntoDescendantCoords(child, childRect);
             if (!childRect.intersect(0, 0, child.getWidth(), child.getHeight())) {
                 childRect.set(0, 0, 0, 0);
             }
-            centreRemote(content, child);
             HeaderAudit.log("inline layout index=" + i
+                    + "/" + views.size()
                     + " root=" + root.getWidth() + "x" + root.getHeight()
                     + " host=" + content.getWidth() + "x" + content.getHeight()
+                    + " safe=" + clipLeft + ".." + clipRight
                     + " child=" + child.getWidth() + "x" + child.getHeight()
                     + " local=" + child.getLeft() + "," + child.getTop()
                     + " clip=" + childRect.left + "," + childRect.top + ","

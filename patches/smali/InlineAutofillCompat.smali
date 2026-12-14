@@ -30,7 +30,7 @@
 
 .field private static final PREFERENCE_KEY:Ljava/lang/String; = "enable_inline_autofill"
 
-.field private static final PRESENTATION_SPEC_COUNT:I = 0x3
+.field private static final PRESENTATION_SPEC_COUNT:I = 0x6
 
 .field private static final RAIL_WIDTH_RES_ID:I = 0x7f0d0206
 
